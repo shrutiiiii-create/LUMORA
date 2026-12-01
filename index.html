@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#09080c">
+<title>LUMORA | Personal Universe</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root{
+ --bg:#09080c;
+ --panel:#121015;
+ --panel2:#181319;
+ --red:#ed3154;
+ --red2:#a71939;
+ --wine:#541427;
+ --gold:#d5ad86;
+ --white:#f8f3f3;
+ --muted:#92868e;
+ --border:rgba(255,255,255,.07);
+ --glow:0 0 35px rgba(208,31,66,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+ background:var(--bg);
+ color:var(--white);
+ font-family:'DM Sans',sans-serif;
+ min-height:100vh;
+ overflow-x:hidden;
+}
+body:before{
+ content:"";
+ position:fixed;
+ width:650px;height:650px;
+ border-radius:50%;
+ background:radial-gradient(circle,rgba(144,15,49,.25),transparent 70%);
+ top:-280px;right:-100px;
+ pointer-events:none;
+ z-index:-1;
+}
+body:after{
+ content:"";
+ position:fixed;
+ width:550px;height:550px;
+ border-radius:50%;
+ background:radial-gradient(circle,rgba(103,12,38,.19),transparent 70%);
+ bottom:-300px;left:15%;
+ pointer-events:none;
+ z-index:-1;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+ width:245px;
+ background:rgba(13,11,15,.96);
+ border-right:1px solid var(--border);
+ position:fixed;
+ inset:0 auto 0 0;
+ z-index:20;
+ padding:28px 17px;
+ display:flex;
+ flex-direction:column;
+ transition:.3s;
+}
+.logo{
+ font:700 29px 'Playfair Display',serif;
+ letter-spacing:5px;
+ padding:4px 12px;
+ color:#fff;
+}
+.logo span{color:var(--red)}
+.logo-sub{
+ font-size:9px;
+ letter-spacing:3px;
+ color:var(--muted);
+ padding:5px 13px 34px;
+}
+.nav-label{
+ color:#72656d;
+ font-size:9px;
+ letter-spacing:2px;
+ padding:12px;
+}
+.nav{display:grid;gap:6px}
+.nav button{
+ border:1px solid transparent;
+ color:#a99ca3;
+ background:transparent;
+ padding:13px 14px;
+ display:flex;
+ align-items:center;
+ gap:13px;
+ border-radius:9px;
+ text-align:left;
+ font-size:12px;
+ transition:.25s;
+}
+.nav button i{width:17px;height:17px}
+.nav button:hover{
+ background:#25151c;
+ color:white;
+}
+.nav button.active{
+ background:linear-gradient(100deg,#8c1938,#4d1728);
+ color:white;
+ border-color:#bd3553;
+ box-shadow:0 5px 20px #8e163b35;
+}
+.sidebar-bottom{margin-top:auto}
+.profile{
+ display:flex;
+ gap:11px;
+ align-items:center;
+ padding:14px 9px;
+ border-top:1px solid var(--border);
+}
+.avatar{
+ width:37px;height:37px;
+ border-radius:50%;
+ background:linear-gradient(135deg,#a91f43,#42121f);
+ display:grid;place-items:center;
+ font-family:'Playfair Display';
+}
+.profile strong{font-size:11px}
+.profile small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
+
+/* MAIN */
+.main{
+ margin-left:245px;
+ width:calc(100% - 245px);
+ padding:30px 38px 55px;
+}
+.topbar{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:30px;
+}
+.search{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:9px;
+ padding:11px 15px;
+ width:min(300px,50%);
+ color:var(--muted);
+}
+.search i{width:16px}
+.search input{
+ background:none;
+ border:0;
+ outline:0;
+ color:white;
+ width:100%;
+ font-size:11px;
+}
+.top-actions{display:flex;align-items:center;gap:13px}
+.date{font-size:10px;color:var(--muted)}
+.icon-btn{
+ width:37px;height:37px;
+ background:var(--panel);
+ border:1px solid var(--border);
+ color:#d7c8cf;
+ border-radius:9px;
+ display:grid;place-items:center;
+}
+.icon-btn i{width:16px}
+.menu-btn{display:none}
+
+/* PAGES */
+.page{display:none;animation:fade .35s ease}
+.page.active{display:block}
+@keyframes fade{
+ from{opacity:0;transform:translateY(10px)}
+ to{opacity:1;transform:translateY(0)}
+}
+.welcome{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ background:linear-gradient(110deg,#211018,#34101e 60%,#1c1018);
+ border:1px solid #75203965;
+ border-radius:15px;
+ padding:29px 30px;
+ margin-bottom:22px;
+ position:relative;
+ overflow:hidden;
+}
+.welcome:after{
+ content:"";
+ position:absolute;
+ width:260px;height:260px;
+ right:0;top:-140px;
+ border:1px solid #e9436450;
+ border-radius:50%;
+ box-shadow:0 0 0 30px #e9436410,0 0 0 60px #e9436408;
+}
+.welcome small{
+ color:#dc7189;
+ letter-spacing:3px;
+ font-size:9px;
+}
+.welcome h1{
+ font:600 31px 'Playfair Display',serif;
+ margin:12px 0 8px;
+}
+.welcome p{font-size:11px;color:#bcaab1}
+.primary-btn{
+ border:0;
+ background:linear-gradient(110deg,#e83b5d,#a91e3e);
+ color:white;
+ border-radius:8px;
+ padding:12px 18px;
+ font-size:11px;
+ box-shadow:0 5px 20px #d51d4735;
+ transition:.25s;
+ position:relative;
+ z-index:2;
+}
+.primary-btn:hover{transform:translateY(-2px);filter:brightness(1.15)}
+.welcome .primary-btn{margin-top:20px}
+.section-title{
+ font:600 19px 'Playfair Display',serif;
+ margin:25px 0 15px;
+}
+.muted{font-size:10px;color:var(--muted)}
+
+/* STATS */
+.stats{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:14px;
+}
+.card{
+ background:linear-gradient(145deg,#171319,#100e13);
+ border:1px solid var(--border);
+ border-radius:12px;
+ padding:19px;
+ box-shadow:var(--glow);
+ transition:.25s;
+}
+.card:hover{border-color:#8e2941;transform:translateY(-3px)}
+.stat-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.stat-head span{
+ color:var(--muted);
+ font-size:9px;
+ letter-spacing:1px;
+}
+.stat-icon{
+ width:32px;height:32px;
+ border-radius:9px;
+ display:grid;place-items:center;
+ background:#471627;
+ color:#ed5270;
+}
+.stat-icon i{width:16px}
+.stat-number{
+ font:600 27px 'Playfair Display',serif;
+ margin:17px 0 5px;
+}
+.stat-bottom{font-size:9px;color:#9d8992}
+.red-text{color:#e64a68}
+
+/* GRID */
+.grid{
+ display:grid;
+ grid-template-columns:1.35fr .85fr;
+ gap:17px;
+}
+.panel{
+ background:linear-gradient(145deg,#171319,#100e13);
+ border:1px solid var(--border);
+ border-radius:12px;
+ padding:20px;
+ min-width:0;
+}
+.panel-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:18px;
+}
+.panel-head h3{
+ font:600 16px 'Playfair Display',serif;
+}
+.panel-head span{font-size:9px;color:var(--muted)}
+.progress{
+ height:7px;
+ background:#292027;
+ border-radius:20px;
+ overflow:hidden;
+ margin:15px 0;
+}
+.progress-fill{
+ height:100%;
+ background:linear-gradient(90deg,#a21b40,#f14b69);
+ border-radius:20px;
+ transition:.4s;
+}
+.progress-label{font-size:10px;color:var(--muted)}
+
+/* TASKS */
+.task-row{
+ display:flex;
+ align-items:center;
+ gap:11px;
+ padding:13px 0;
+ border-bottom:1px solid var(--border);
+}
+.task-row:last-child{border:0}
+.task-row input{accent-color:#ed3154;width:15px;height:15px}
+.task-name{flex:1;font-size:11px;overflow-wrap:anywhere}
+.task-name.done{text-decoration:line-through;color:#766b72}
+.badge{
+ font-size:8px;
+ background:#461b2b;
+ color:#ed8198;
+ border-radius:20px;
+ padding:5px 9px;
+}
+.quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.quick{
+ background:#1c151b;
+ border:1px solid var(--border);
+ color:white;
+ padding:17px 13px;
+ border-radius:10px;
+ text-align:left;
+ transition:.2s;
+}
+.quick:hover{border-color:#b12b4b;background:#28151f}
+.quick i{color:#e74c6a;width:19px;margin-bottom:12px}
+.quick strong{display:block;font-size:11px}
+.quick small{display:block;color:var(--muted);font-size:9px;margin-top:5px}
+
+/* OTHER PAGES */
+.page-title{
+ font:600 31px 'Playfair Display',serif;
+ margin:8px 0;
+}
+.page-description{font-size:11px;color:var(--muted);margin-bottom:24px}
+.field{
+ width:100%;
+ background:#0c0a0e;
+ border:1px solid #352832;
+ border-radius:8px;
+ color:white;
+ outline:none;
+ padding:12px 13px;
+ font-size:11px;
+}
+.field:focus{border-color:#bd3553}
+.field::placeholder{color:#756872}
+.form-row{display:flex;gap:10px;margin:12px 0}
+.add-btn{
+ background:linear-gradient(110deg,#b52246,#6e142f);
+ border:0;
+ color:white;
+ padding:0 18px;
+ border-radius:8px;
+ font-size:10px;
+ white-space:nowrap;
+}
+.entry{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:14px 0;
+ border-bottom:1px solid var(--border);
+}
+.entry:last-child{border:0}
+.entry-main{flex:1;min-width:0}
+.entry-main strong{display:block;font-size:11px;overflow-wrap:anywhere}
+.entry-main small{display:block;color:var(--muted);font-size:9px;margin-top:5px}
+.delete-btn{
+ border:0;background:none;color:#a35b6d;
+ padding:7px;
+}
+.delete-btn i{width:15px}
+.empty{color:var(--muted);font-size:11px;padding:20px;text-align:center}
+
+/* CHAT */
+.chat-box{
+ height:390px;
+ overflow:auto;
+ background:#0d0a0e;
+ border:1px solid var(--border);
+ border-radius:10px;
+ padding:15px;
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+}
+.bubble{
+ max-width:85%;
+ padding:12px 14px;
+ font-size:11px;
+ line-height:1.7;
+ border-radius:10px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.bot{background:#24151d;border:1px solid #512234;align-self:flex-start}
+.user{background:#8b1e3b;align-self:flex-end}
+.chat-input{display:flex;gap:9px;margin-top:12px}
+.chat-input input{flex:1;min-width:0}
+.chat-note{font-size:9px;color:var(--muted);margin-top:10px}
+.footer{text-align:center;color:#665963;font-size:9px;letter-spacing:2px;margin-top:35px}
+
+/* MOBILE */
+.overlay{display:none}
+@media(max-width:1100px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .main{padding:25px}
+}
+@media(max-width:700px){
+ .sidebar{transform:translateX(-100%);width:255px}
+ .sidebar.open{transform:translateX(0)}
+ .overlay.show{
+ display:block;position:fixed;inset:0;
+ background:#000a;z-index:15;
+ }
+ .main{margin:0;width:100%;padding:18px 15px 40px}
+ .menu-btn{display:grid}
+ .topbar{gap:10px}
+ .search{width:100%;max-width:220px}
+ .date{display:none}
+ .welcome{padding:23px 19px}
+ .welcome h1{font-size:25px}
+ .stats{gap:9px}
+ .card{padding:14px}
+ .stat-number{font-size:23px}
+ .grid{grid-template-columns:1fr}
+ .form-row{flex-wrap:wrap}
+ .add-btn{padding:12px}
+ .page-title{font-size:27px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+ <div class="logo">LUMORA<span>.</span></div>
+ <div class="logo-sub">YOUR PERSONAL UNIVERSE</div>
+
+ <div class="nav-label">MAIN MENU</div>
+ <nav class="nav">
+  <button class="active" data-page="home"><i data-lucide="layout-dashboard"></i> Dashboard</button>
+  <button data-page="tasks"><i data-lucide="check-circle"></i> My Tasks</button>
+  <button data-page="study"><i data-lucide="graduation-cap"></i> Study Planner</button>
+  <button data-page="expenses"><i data-lucide="wallet"></i> Expenses</button>
+  <button data-page="journal"><i data-lucide="book-open"></i> Journal</button>
+  <button data-page="assistant"><i data-lucide="sparkles"></i> AI Assistant</button>
+ </nav>
+
+ <div class="sidebar-bottom">
+  <div class="profile">
+   <div class="avatar">L</div>
+   <div><strong>My Workspace</strong><small>Personal account</small></div>
+  </div>
+ </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+ <div style="display:flex;align-items:center;gap:12px;flex:1">
+  <button class="icon-btn menu-btn" onclick="toggleMenu()"><i data-lucide="menu"></i></button>
+  <div class="search">
+   <i data-lucide="search"></i>
+   <input placeholder="Search your workspace..." id="globalSearch">
+  </div>
+ </div>
+ <div class="top-actions">
+  <span class="date" id="todayDate"></span>
+  <button class="icon-btn"><i data-lucide="bell"></i></button>
+ </div>
+</header>
+
+<!-- DASHBOARD -->
+<section class="page active" id="home">
+
+ <div class="welcome">
+  <div style="position:relative;z-index:2">
+   <small>YOUR PERSONAL DASHBOARD</small>
+   <h1 id="greeting">Welcome back.</h1>
+   <p>Organize your life. Focus on what matters. Make today count.</p>
+   <button class="primary-btn" onclick="showPage('tasks')">Explore workspace ↗</button>
+  </div>
+ </div>
+
+ <h2 class="section-title">Overview</h2>
+
+ <div class="stats">
+  <div class="card">
+   <div class="stat-head"><span>TOTAL TASKS</span><div class="stat-icon"><i data-lucide="list-checks"></i></div></div>
+   <div class="stat-number" id="totalTasks">0</div>
+   <div class="stat-bottom">Your planned activities</div>
+  </div>
+  <div class="card">
+   <div class="stat-head"><span>COMPLETED</span><div class="stat-icon"><i data-lucide="check-check"></i></div></div>
+   <div class="stat-number" id="completedTasks">0</div>
+   <div class="stat-bottom"><span class="red-text">Progress</span> in your day</div>
+  </div>
+  <div class="card">
+   <div class="stat-head"><span>STUDY SESSIONS</span><div class="stat-icon"><i data-lucide="book-open"></i></div></div>
+   <div class="stat-number" id="studyCount">0</div>
+   <div class="stat-bottom">Planned learning sessions</div>
+  </div>
+  <div class="card">
+   <div class="stat-head"><span>JOURNAL ENTRIES</span><div class="stat-icon"><i data-lucide="notebook-pen"></i></div></div>
+   <div class="stat-number" id="journalCount">0</div>
+   <div class="stat-bottom">Your saved reflections</div>
+  </div>
+ </div>
+
+ <div class="grid">
+  <div>
+   <h2 class="section-title">Daily Activity</h2>
+   <div class="panel">
+    <div class="panel-head">
+     <h3>Task Completion</h3>
+     <span id="progressPercent">0%</span>
+    </div>
+    <div class="progress"><div class="progress-fill" id="progressBar" style="width:0%"></div></div>
+    <div class="progress-label" id="progressText">Start with your first task.</div>
+   </div>
+
+   <h2 class="section-title">Recent Tasks</h2>
+   <div class="panel">
+    <div id="homeTasks"><div class="empty">No tasks added yet.</div></div>
+   </div>
+  </div>
+
+  <div>
+   <h2 class="section-title">Quick Access</h2>
+   <div class="quick-grid">
+    <button class="quick" onclick="showPage('tasks')"><i data-lucide="plus-circle"></i><strong>My Tasks</strong><small>Organize your day</small></button>
+    <button class="quick" onclick="showPage('study')"><i data-lucide="graduation-cap"></i><strong>Study Planner</strong><small>Plan your learning</small></button>
+    <button class="quick" onclick="showPage('expenses')"><i data-lucide="wallet"></i><strong>Expenses</strong><small>Track your money</small></button>
+    <button class="quick" onclick="showPage('journal')"><i data-lucide="book-heart"></i><strong>Journal</strong><small>Capture thoughts</small></button>
+    <button class="quick" onclick="showPage('assistant')"><i data-lucide="sparkles"></i><strong>AI Assistant</strong><small>Your AI companion</small></button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- TASKS -->
+<section class="page" id="tasks">
+ <h1 class="page-title">My Tasks</h1>
+ <p class="page-description">Plan your priorities and turn ideas into action.</p>
+ <div class="panel">
+  <h3 class="section-title" style="margin-top:0">Create Task</h3>
+  <form id="taskForm">
+   <div class="form-row">
+    <input class="field" id="taskInput" placeholder="Enter your task..." required>
+    <select class="field" id="taskPriority" style="max-width:130px">
+     <option>Normal</option><option>Important</option><option>Urgent</option>
+    </select>
+    <button class="add-btn">+ Add Task</button>
+   </div>
+  </form>
+ </div>
+ <div class="panel" style="margin-top:17px">
+  <h3 class="section-title" style="margin-top:0">Your Activities</h3>
+  <div id="taskList"></div>
+ </div>
+</section>
+
+<!-- STUDY -->
+<section class="page" id="study">
+ <h1 class="page-title">Study Planner</h1>
+ <p class="page-description">Your learning journey starts with a plan.</p>
+ <div class="panel">
+  <h3 class="section-title" style="margin-top:0">New Study Session</h3>
+  <form id="studyForm">
+   <div class="form-row">
+    <input class="field" id="studySubject" placeholder="Subject / Topic" required>
+    <input class="field" id="studyTime" type="time" required>
+   </div>
+   <div class="form-row">
+    <input class="field" id="studyDate" type="date" required>
+    <button class="add-btn">+ Add Session</button>
+   </div>
+  </form>
+ </div>
+ <div class="panel" style="margin-top:17px">
+  <h3 class="section-title" style="margin-top:0">Learning Schedule</h3>
+  <div id="studyList"></div>
+ </div>
+</section>
+
+<!-- EXPENSES -->
+<section class="page" id="expenses">
+ <h1 class="page-title">Expenses</h1>
+ <p class="page-description">Keep track of your everyday spending.</p>
+ <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+  <div class="card"><div class="stat-bottom">TOTAL EXPENSES</div><div class="stat-number" id="expenseTotal">₹0</div></div>
+  <div class="card"><div class="stat-bottom">TRANSACTIONS</div><div class="stat-number" id="expenseCount">0</div></div>
+ </div>
+ <div class="panel" style="margin-top:17px">
+  <h3 class="section-title" style="margin-top:0">Add Expense</h3>
+  <form id="expenseForm">
+   <div class="form-row">
+    <input class="field" id="expenseName" placeholder="Expense name" required>
+    <input class="field" id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="Amount ₹" required>
+   </div>
+   <div class="form-row">
+    <select class="field" id="expenseCategory"><option>Food</option><option>Travel</option><option>Education</option><option>Shopping</option><option>Other</option></select>
+    <button class="add-btn">+ Save Expense</button>
+   </div>
+  </form>
+ </div>
+ <div class="panel" style="margin-top:17px">
+  <h3 class="section-title" style="margin-top:0">Transactions</h3>
+  <div id="expenseList"></div>
+ </div>
+</section>
+
+<!-- JOURNAL -->
+<section class="page" id="journal">
+ <h1 class="page-title">Personal Journal</h1>
+ <p class="page-description">Your thoughts deserve a place of their own.</p>
+ <div class="panel">
+  <h3 class="section-title" style="margin-top:0">New Journal Entry</h3>
+  <form id="journalForm">
+   <input class="field" id="journalTitle" placeholder="Entry title..." required style="margin-bottom:12px">
+   <textarea class="field" id="journalText" rows="6" placeholder="Write your thoughts..." required></textarea>
+   <button class="primary-btn" style="margin-top:13px">Save Entry</button>
+  </form>
+ </div>
+ <div class="panel" style="margin-top:17px">
+  <h3 class="section-title" style="margin-top:0">Your Reflections</h3>
+  <div id="journalList"></div>
+ </div>
+</section>
+
+<!-- AI -->
+<section class="page" id="assistant">
+ <h1 class="page-title">LUMORA AI</h1>
+ <p class="page-description">Your personal AI companion, ready to help you think and plan.</p>
+ <div class="panel">
+  <div class="panel-head">
+   <h3>AI Conversation</h3>
+   <span>ONLINE ASSISTANT</span>
+  </div>
+  <div class="chat-box" id="chatBox">
+   <div class="bubble bot">Welcome to LUMORA! I'm ready to help you organize your day, study and goals. What would you like to work on?</div>
+  </div>
+  <form class="chat-input" id="chatForm">
+   <input class="field" id="chatInput" placeholder="Message LUMORA AI..." required autocomplete="off">
+   <button class="primary-btn" id="sendBtn">Send ↗</button>
+  </form>
+  <p class="chat-note">AI requires a deployed Vercel API and configured Gemini API key.</p>
+ </div>
+</section>
+
+<div class="footer">LUMORA · YOUR PERSONAL UNIVERSE</div>
+</main>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+function load(key){
+ try{return JSON.parse(localStorage.getItem("lumora_"+key))||[]}
+ catch{return []}
+}
+function save(key,data){
+ localStorage.setItem("lumora_"+key,JSON.stringify(data));
+}
+let tasks=load("tasks");
+let studies=load("studies");
+let expenses=load("expenses");
+let journals=load("journals");
+
+const now=new Date();
+$("todayDate").textContent=now.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+$("studyDate").value=now.toISOString().slice(0,10);
+$("greeting").textContent=now.getHours()<12?"Good morning.":now.getHours()<17?"Good afternoon.":"Good evening.";
+
+function icons(){
+ if(window.lucide)lucide.createIcons();
+}
+function escapeHTML(v){
+ return String(v).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+function toggleMenu(){
